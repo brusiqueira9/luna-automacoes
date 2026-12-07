@@ -1,0 +1,14 @@
+# Adicionar sob rest_command após revisão e backup de configuration.yaml.
+# Reutiliza a credencial HA → n8n existente; não contém valores de segredos.
+luna_series:
+  url: "http://homelab.local:5678/webhook/luna-series"
+  method: post
+  timeout: 95
+  headers:
+    X-Jarvis-Webhook-Key: !secret JARVIS_N8N_WEBHOOK_KEY
+    Content-Type: application/json
+  payload: >-
+    {"sessao": {{ sessao | tojson }}, "etapa": {{ etapa | tojson }},
+     "acao": {{ acao | tojson }}, "titulo": {{ titulo | tojson }},
+     "temporada": {{ temporada | tojson }}, "episodio": {{ episodio | tojson }},
+     "escolha": {{ escolha | tojson }}, "preparacao": {{ preparacao | tojson }}}

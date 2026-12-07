@@ -1,0 +1,56 @@
+{
+  "name": "Luna - Séries e retomada",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Webhook - Séries",
+      "id": "54a13e3a-1d47-4dfa-8317-ec4fd759bf13",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "luna-series-v1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "luna-series",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {"responseData": "firstEntryJson"}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "BD3cewHhhwplkc3W", "name": "Jarvis Assist Staging Webhook 20261016"}}
+    },
+    {
+      "name": "Validar série",
+      "id": "0c676b46-8dd4-4aa1-a65b-ae781562498a",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const corpo = $input.first().json.body; const valido = corpo && typeof corpo.sessao === 'string' && corpo.sessao.length > 0 && corpo.sessao.length <= 120 && ['preparar','executar','controle','continuar_filme','ultima_serie','ultimo_filme'].includes(corpo.etapa) && ['selecionar','continuar','proximo','anterior','pausar','retomar','parar','consultar'].includes(corpo.acao) && (corpo.titulo == null || (typeof corpo.titulo === 'string' && corpo.titulo.length > 0 && corpo.titulo.length <= 160)) && (corpo.temporada == null || (Number.isInteger(corpo.temporada) && corpo.temporada >= 1 && corpo.temporada <= 100)) && (corpo.episodio == null || (Number.isInteger(corpo.episodio) && corpo.episodio >= 1 && corpo.episodio <= 1000)) && (corpo.escolha == null || (Number.isInteger(corpo.escolha) && corpo.escolha >= 1 && corpo.escolha <= 12)) && (corpo.etapa !== 'executar' || /^[A-Za-z0-9_-]{43}$/.test(corpo.preparacao)) && (corpo.etapa !== 'controle' || ['pausar','retomar','parar'].includes(corpo.acao)) && (corpo.etapa !== 'continuar_filme' || corpo.acao === 'continuar') && (!['ultima_serie','ultimo_filme'].includes(corpo.etapa) || corpo.acao === 'consultar'); if (!valido) throw new Error('Comando de série inválido'); return [{json:{sessao:corpo.sessao,etapa:corpo.etapa,acao:corpo.acao,titulo:corpo.titulo || null,temporada:corpo.temporada || null,episodio:corpo.episodio || null,escolha:corpo.escolha || null,preparacao:corpo.etapa === 'executar' ? corpo.preparacao : null}}];"
+      }
+    },
+    {
+      "name": "Adaptador - Séries",
+      "id": "4e0fb177-3dfd-42ca-b6dd-bc851c585109",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://homelab.local:8767/' + ($json.etapa === 'continuar_filme' ? 'filmes/continuar' : $json.etapa === 'ultimo_filme' ? 'filmes/ultimo' : $json.etapa === 'ultima_serie' ? 'series/ultima' : 'series/' + $json.etapa) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({mensagem:'continuar filme',sessao:$json.sessao,dispositivo:'tv',acao:$json.acao,titulo:$json.titulo,temporada:$json.temporada,episodio:$json.episodio,escolha:$json.escolha,preparacao:$json.preparacao}) }}",
+        "options": {"timeout": 90000}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "064FG7csmQqRdHG-", "name": "Luna filmes adaptador"}}
+    }
+  ],
+  "connections": {
+    "Webhook - Séries": {"main": [[{"node": "Validar série", "type": "main", "index": 0}]]},
+    "Validar série": {"main": [[{"node": "Adaptador - Séries", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

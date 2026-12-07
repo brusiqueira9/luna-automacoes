@@ -1,0 +1,25 @@
+- id: '1792126748124'
+  alias: Jarvis - Pesquisar Filmes
+  description: Pesquisa um título no Kodi pelo fluxo staging do Jarvis.
+  triggers:
+    - trigger: conversation
+      command:
+        - "Jarvis procure {filme} na TV"
+        - "Luna procure {filme} na TV"
+        - "Luna procure {filme} na televisão"
+  conditions: []
+  variables:
+    filme_normalizado: "{{ trigger.slots.filme | default('') | trim }}"
+  actions:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ filme_normalizado | length > 0 and filme_normalizado | length <= 120 }}"
+          sequence:
+            - action: rest_command.jarvis_pesquisa_staging
+              data:
+                filme: "{{ filme_normalizado }}"
+            - set_conversation_response: "Vou procurar {{ filme_normalizado }} na TV."
+      default:
+        - set_conversation_response: Não consegui validar o título informado.
+  mode: single

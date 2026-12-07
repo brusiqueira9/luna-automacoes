@@ -1,0 +1,12 @@
+# Adicionar sob o rest_command existente em configuration.yaml após revisão.
+# Reutiliza a chave HA → n8n atual; não contém valores de credenciais.
+luna_filmes:
+  url: "http://homelab.local:5678/webhook/luna-filmes"
+  method: post
+  timeout: 95
+  headers:
+    X-Jarvis-Webhook-Key: !secret JARVIS_N8N_WEBHOOK_KEY
+    Content-Type: application/json
+  payload: >-
+    {"mensagem": {{ mensagem | tojson }}, "sessao": {{ sessao | tojson }},
+     "etapa": {{ etapa | tojson }}, "preparacao": {{ preparacao | tojson }}}

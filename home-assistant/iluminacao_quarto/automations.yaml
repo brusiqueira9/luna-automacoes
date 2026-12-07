@@ -1,0 +1,336 @@
+- id: aurora_controle_luz_quarto
+  alias: Luna — Controle da luz do quarto
+  description: Cenas e ajustes relativos da luz Tuya do quarto por frases explícitas.
+  triggers:
+    - trigger: conversation
+      id: leitura
+      command:
+        - "ative modo leitura no quarto"
+        - "coloque a luz do quarto em modo leitura"
+        - "luz do quarto para leitura"
+        - "modo leitura"
+        - "quero ler"
+    - trigger: conversation
+      id: relaxar
+      command:
+        - "ative modo relaxar no quarto"
+        - "coloque a luz do quarto em modo relaxar"
+        - "luz do quarto para relaxar"
+        - "quero uma luz relaxante"
+        - "quero relaxar no quarto"
+    - trigger: conversation
+      id: dormir
+      command:
+        - "ative modo dormir no quarto"
+        - "coloque a luz do quarto em modo dormir"
+        - "luz do quarto para dormir"
+        - "prepare o quarto para dormir"
+    - trigger: conversation
+      id: cinema
+      command:
+        - "ative modo cinema no quarto"
+        - "coloque a luz do quarto em modo cinema"
+        - "luz do quarto para cinema"
+        - "modo cinema"
+    - trigger: conversation
+      id: maximo
+      command:
+        - "ative modo máximo no quarto"
+        - "ative o modo mais claro no quarto"
+        - "quarto no máximo de iluminação"
+    - trigger: conversation
+      id: cor_sem_area
+      command:
+        - "deixe a luz {cor}"
+        - "coloque a luz {cor}"
+        - "mude a iluminação para {cor}"
+    - trigger: conversation
+      id: cor_quarto
+      command:
+        - "mude a iluminação do quarto para {cor}"
+        - "deixe a luz do quarto {cor}"
+        - "coloque a luz do quarto {cor}"
+    - trigger: conversation
+      id: brilho_sem_area
+      command:
+        - "deixe a luz em {percentual} por cento"
+        - "deixe a luz em {percentual}%"
+        - "defina a luz em {percentual} por cento"
+    - trigger: conversation
+      id: fraquinha
+      command:
+        - "coloque uma luz bem fraquinha"
+        - "deixe a luz bem fraquinha"
+    - trigger: conversation
+      id: boa_noite
+      command:
+        - "ative boa noite no quarto"
+        - "modo boa noite no quarto"
+        - "pode apagar a luz do quarto para dormir"
+    - trigger: conversation
+      id: aumentar
+      command:
+        - "aumente o brilho da luz do quarto"
+        - "deixe a luz do quarto mais forte"
+        - "aumente a luz do quarto um pouco"
+    - trigger: conversation
+      id: diminuir
+      command:
+        - "diminua o brilho da luz do quarto"
+        - "deixe a luz do quarto mais fraca"
+        - "diminua a luz do quarto um pouco"
+    - trigger: conversation
+      id: acender
+      command:
+        - "acenda a luz do quarto"
+        - "ligue a luz do quarto"
+        - "luz do quarto acenda"
+    - trigger: conversation
+      id: acender_sem_area
+      command:
+        - "acenda a luz"
+        - "ligue a luz"
+    - trigger: conversation
+      id: apagar
+      command:
+        - "apague a luz do quarto"
+        - "desligue a luz do quarto"
+        - "luz do quarto apague"
+    - trigger: conversation
+      id: apagar_sem_area
+      command:
+        - "apague a luz"
+        - "desligue a luz"
+  actions:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'acender' }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.quarto_luz_do_quarto
+            - set_conversation_response: "Acendi a luz do quarto."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'acender_sem_area' }}"
+            - condition: template
+              value_template: "{{ states.light | list | count == 1 }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.quarto_luz_do_quarto
+            - set_conversation_response: "Pronto, acendi a luz do quarto."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'apagar_sem_area' }}"
+            - condition: template
+              value_template: "{{ states.light | list | count == 1 }}"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.quarto_luz_do_quarto
+            - set_conversation_response: "Luz do quarto apagada."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id in ['acender_sem_area', 'apagar_sem_area'] }}"
+          sequence:
+            - set_conversation_response: "Há mais de uma luz disponível; diga o cômodo para eu não controlar a errada."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id in ['cor_sem_area', 'cor_quarto'] }}"
+          sequence:
+            - variables:
+                cor_normalizada: "{{ (trigger.slots.cor | default('') | lower | trim) | regex_replace('^do quarto +', '') }}"
+                quarto_explicito: "{{ trigger.id == 'cor_quarto' or (trigger.slots.cor | default('') | lower | trim).startswith('do quarto ') }}"
+            - variables:
+                cor_alvo_hue: "{{ {'vermelho': 0, 'vermelha': 0, 'vermelhos': 0, 'vermelhas': 0, 'azul': 240, 'azuis': 240, 'verde': 120, 'verdes': 120, 'roxo': 275, 'roxa': 275, 'roxos': 275, 'roxas': 275, 'púrpura': 275, 'rosa': 330, 'cor-de-rosa': 330}.get(cor_normalizada, -1) }}"
+                cor_branca: "{{ cor_normalizada in ['branco', 'branca', 'brancos', 'brancas'] }}"
+                cor_valida: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['vermelho', 'vermelha', 'vermelhos', 'vermelhas', 'azul', 'azuis', 'verde', 'verdes', 'roxo', 'roxa', 'roxos', 'roxas', 'púrpura', 'rosa', 'cor-de-rosa', 'branco', 'branca', 'brancos', 'brancas'] }}"
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['vermelho', 'vermelha', 'vermelhos', 'vermelhas'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {hs_color: [0, 100]}
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['azul', 'azuis'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {hs_color: [240, 100]}
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['verde', 'verdes'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {hs_color: [120, 100]}
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['roxo', 'roxa', 'roxos', 'roxas', 'púrpura'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {hs_color: [275, 100]}
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['rosa', 'cor-de-rosa'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {hs_color: [330, 100]}
+                - conditions:
+                    - condition: template
+                      value_template: "{{ (quarto_explicito or states.light | list | count == 1) and cor_normalizada in ['branco', 'branca', 'brancos', 'brancas'] }}"
+                  sequence:
+                    - action: light.turn_on
+                      target: {entity_id: light.quarto_luz_do_quarto}
+                      data: {color_temp_kelvin: 4500}
+              default:
+                - set_conversation_response: "Não identifiquei uma cor e um cômodo compatíveis. Diga a cor e a luz desejada."
+            - if:
+                - condition: template
+                  value_template: "{{ cor_valida }}"
+              then:
+                - wait_template: >-
+                    {% set hs = state_attr('light.quarto_luz_do_quarto', 'hs_color') %}
+                    {% set kelvin = state_attr('light.quarto_luz_do_quarto', 'color_temp_kelvin') %}
+                    {{ is_state('light.quarto_luz_do_quarto', 'on') and
+                       ((cor_branca and state_attr('light.quarto_luz_do_quarto', 'color_mode') == 'color_temp' and kelvin is not none and ((kelvin | int) - 4500) | abs <= 80)
+                       or (not cor_branca and state_attr('light.quarto_luz_do_quarto', 'color_mode') == 'hs' and hs is not none and hs | length > 1 and (((((hs[0] | float) - (cor_alvo_hue | float) + 180) % 360) - 180) | abs <= 12) and (((hs[1] | float) - 100) | abs <= 18))) }}
+                  timeout: "00:00:04"
+                  continue_on_timeout: true
+                - choose:
+                    - conditions:
+                        - condition: template
+                          value_template: "{{ wait.completed }}"
+                      sequence:
+                        - set_conversation_response: "Deixei a luz do quarto na cor {{ cor_normalizada }}."
+                  default:
+                    - set_conversation_response: "Enviei a mudança de cor, mas ainda não confirmei o estado da luz."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'brilho_sem_area' }}"
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ states.light | list | count == 1 and (trigger.slots.percentual | default('') | string) is match('^([1-9]|[1-9][0-9]|100)$') }}"
+                  sequence:
+                    - action: light.turn_on
+                      target:
+                        entity_id: light.quarto_luz_do_quarto
+                      data:
+                        brightness_pct: "{{ trigger.slots.percentual | int }}"
+                    - set_conversation_response: "Ajustei o brilho da luz do quarto para {{ trigger.slots.percentual | int }} por cento."
+              default:
+                - set_conversation_response: "O percentual precisa estar entre 1 e 100 e só controlo a luz se houver um único alvo."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'fraquinha' }}"
+            - condition: template
+              value_template: "{{ states.light | list | count == 1 }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.quarto_luz_do_quarto
+              data:
+                brightness_pct: 10
+            - set_conversation_response: "Deixei uma luz bem fraquinha no quarto."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'apagar' }}"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.quarto_luz_do_quarto
+            - set_conversation_response: "Apaguei a luz do quarto."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'leitura' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_leitura
+            - set_conversation_response: "Pronto, deixei a luz do quarto no modo leitura."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'relaxar' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_relaxar
+            - set_conversation_response: "Pronto, deixei a luz do quarto mais aconchegante."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'dormir' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_dormir
+            - set_conversation_response: "Ativei a luz baixa e quente para o modo dormir."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'cinema' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_cinema
+            - set_conversation_response: "Pronto, deixei a iluminação suave para o cinema."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'maximo' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_luz_maxima
+            - set_conversation_response: "Luz do quarto no máximo."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'boa_noite' }}"
+          sequence:
+            - action: scene.turn_on
+              target:
+                entity_id: scene.quarto_boa_noite
+            - set_conversation_response: "Boa noite. Apaguei a luz do quarto."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'aumentar' }}"
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: state
+                      entity_id: light.quarto_luz_do_quarto
+                      state: "on"
+                  sequence:
+                    - action: light.turn_on
+                      target:
+                        entity_id: light.quarto_luz_do_quarto
+                      data:
+                        brightness_step_pct: 10
+                    - set_conversation_response: "Aumentei o brilho da luz do quarto em dez por cento."
+              default:
+                - set_conversation_response: "A luz do quarto está apagada; não alterei nada."
+        - conditions:
+            - condition: template
+              value_template: "{{ trigger.id == 'diminuir' }}"
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: state
+                      entity_id: light.quarto_luz_do_quarto
+                      state: "on"
+                  sequence:
+                    - action: light.turn_on
+                      target:
+                        entity_id: light.quarto_luz_do_quarto
+                      data:
+                        brightness_step_pct: -10
+                    - set_conversation_response: "Reduzi o brilho da luz do quarto em dez por cento."
+              default:
+                - set_conversation_response: "A luz do quarto está apagada; não alterei nada."
+  mode: single

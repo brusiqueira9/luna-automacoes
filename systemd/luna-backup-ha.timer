@@ -1,0 +1,11 @@
+[Unit]
+Description=Luna — Agenda diária do backup sanitizado do Home Assistant
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=luna-backup-ha.service
+
+[Install]
+WantedBy=timers.target

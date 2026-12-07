@@ -1,0 +1,13 @@
+[Unit]
+Description=Luna — Backup sanitizado diário da configuração do Home Assistant
+After=default.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/luna-plataforma
+ExecStart=/usr/bin/python3 /opt/luna-plataforma/scripts/backup_ha_agendado.py --origem /mnt/apps/config/homeassistant --destino /var/backups/luna-ha --retencao 7
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+NoNewPrivileges=true
+CPUQuota=25%
+MemoryMax=256M

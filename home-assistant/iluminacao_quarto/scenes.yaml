@@ -1,0 +1,57 @@
+- id: aurora_quarto_leitura
+  name: Quarto — Leitura
+  icon: mdi:book-open-page-variant
+  entities:
+    light.quarto_luz_do_quarto:
+      state: "on"
+      brightness: 204
+      color_mode: color_temp
+      color_temp_kelvin: 4000
+
+- id: aurora_quarto_relaxar
+  name: Quarto — Relaxar
+  icon: mdi:meditation
+  entities:
+    light.quarto_luz_do_quarto:
+      state: "on"
+      brightness: 77
+      color_mode: color_temp
+      color_temp_kelvin: 2700
+
+- id: aurora_quarto_dormir
+  name: Quarto — Dormir
+  icon: mdi:weather-night
+  entities:
+    light.quarto_luz_do_quarto:
+      state: "on"
+      brightness: 13
+      color_mode: color_temp
+      color_temp_kelvin: 2000
+
+- id: aurora_quarto_cinema
+  name: Quarto — Cinema
+  icon: mdi:movie-open
+  entities:
+    light.quarto_luz_do_quarto:
+      state: "on"
+      brightness: 38
+      color_mode: hs
+      hs_color:
+        - 275
+        - 65
+
+- id: aurora_quarto_luz_maxima
+  name: Quarto — Luz máxima
+  icon: mdi:brightness-7
+  entities:
+    light.quarto_luz_do_quarto:
+      state: "on"
+      brightness: 255
+      color_mode: color_temp
+      color_temp_kelvin: 4500
+
+- id: aurora_quarto_boa_noite
+  name: Quarto — Boa noite
+  icon: mdi:power-sleep
+  entities:
+    light.quarto_luz_do_quarto: "off"

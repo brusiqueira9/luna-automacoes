@@ -1,0 +1,56 @@
+{
+  "name": "Luna - Filmes",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Webhook - Filmes",
+      "id": "ca4d32a5-d095-45f5-9b34-87fd5ba0e998",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "luna-filmes-v1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "luna-filmes",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {"responseData": "firstEntryJson"}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "BD3cewHhhwplkc3W", "name": "Jarvis Assist Staging Webhook 20261016"}}
+    },
+    {
+      "name": "Validar comando",
+      "id": "13ec276c-27a3-4cb0-ac21-a7f6993d05e5",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const corpo = $input.first().json.body; if (!corpo || typeof corpo.mensagem !== 'string' || typeof corpo.sessao !== 'string' || corpo.mensagem.trim().length < 1 || corpo.mensagem.length > 240 || corpo.sessao.length < 1 || corpo.sessao.length > 120 || !['preparar','executar','controle'].includes(corpo.etapa) || (corpo.etapa === 'executar' && !/^[A-Za-z0-9_-]{43}$/.test(corpo.preparacao)) || (corpo.etapa === 'controle' && !['pausar','retomar','parar'].includes(corpo.mensagem))) { throw new Error('Comando de filme inválido'); } return [{ json: { mensagem: corpo.mensagem.trim(), sessao: corpo.sessao, dispositivo: 'tv', etapa: corpo.etapa, preparacao: corpo.etapa === 'executar' ? corpo.preparacao : null } }];"
+      }
+    },
+    {
+      "name": "Adaptador - Executar filme",
+      "id": "10f8624d-28a3-4eec-acf1-193ac496d3da",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://homelab.local:8767/' + ($json.etapa === 'preparar' ? 'preparar' : $json.etapa === 'controle' ? 'controle' : 'executar') }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensagem: $json.mensagem, sessao: $json.sessao, dispositivo: 'tv', preparacao: $json.preparacao }) }}",
+        "options": {"timeout": 90000}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "064FG7csmQqRdHG-", "name": "Luna filmes adaptador"}}
+    }
+  ],
+  "connections": {
+    "Webhook - Filmes": {"main": [[{"node": "Validar comando", "type": "main", "index": 0}]]},
+    "Validar comando": {"main": [[{"node": "Adaptador - Executar filme", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

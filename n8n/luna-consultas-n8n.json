@@ -1,0 +1,56 @@
+{
+  "name": "Luna - Consultas operacionais",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Webhook - Consultas",
+      "id": "7b7d8f47-8798-46c6-9d24-2d4f83a09d50",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "luna-consultas-v1",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "luna-consultas",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {"responseData": "firstEntryJson"}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "BD3cewHhhwplkc3W", "name": "Jarvis Assist Staging Webhook 20261016"}}
+    },
+    {
+      "name": "Validar consulta",
+      "id": "7d776a32-5373-4b7e-84fb-7bd7a93d9da1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const corpo = $input.first().json.body; const operacoes = ['reproducao_atual','ultimo_filme','historico_multimidia','ponto_retomada','capacidades_multimidia','historico_unificado','pesquisar_catalogo']; const tipos = ['filme','serie','todos']; const fontes = ['todos','todas','jellyfin','brazuca']; const valido = corpo && operacoes.includes(corpo.operacao) && (corpo.limite == null || (Number.isInteger(corpo.limite) && corpo.limite >= 1 && corpo.limite <= 30)) && (corpo.tipo == null || tipos.includes(corpo.tipo)) && (corpo.fonte == null || fontes.includes(corpo.fonte)) && (corpo.consulta == null || (typeof corpo.consulta === 'string' && corpo.consulta.length <= 160)) && (corpo.genero == null || (typeof corpo.genero === 'string' && corpo.genero.length <= 60)); if (!valido) throw new Error('Consulta operacional inválida'); const fonte = !corpo.fonte || corpo.fonte === 'todas' ? 'todos' : corpo.fonte; return [{json:{operacao:corpo.operacao,consulta:corpo.consulta || '',genero:corpo.genero || '',fonte,limite:corpo.limite == null ? 10 : corpo.limite,tipo:corpo.tipo || 'todos'}}];"
+      }
+    },
+    {
+      "name": "Adaptador - Consulta operacional",
+      "id": "2bf9a676-2958-4c36-9df7-1d843a6fbe1f",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://homelab.local:8767/consultas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({operacao:$json.operacao,consulta:$json.consulta,genero:$json.genero,fonte:$json.fonte,limite:$json.limite,tipo:$json.tipo}) }}",
+        "options": {"timeout": 15000}
+      },
+      "credentials": {"httpHeaderAuth": {"id": "064FG7csmQqRdHG-", "name": "Luna filmes adaptador"}}
+    }
+  ],
+  "connections": {
+    "Webhook - Consultas": {"main": [[{"node": "Validar consulta", "type": "main", "index": 0}]]},
+    "Validar consulta": {"main": [[{"node": "Adaptador - Consulta operacional", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

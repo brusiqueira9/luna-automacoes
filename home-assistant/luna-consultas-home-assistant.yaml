@@ -1,0 +1,16 @@
+# Adicionar sob o rest_command existente em configuration.yaml após revisão.
+# Reutiliza a autenticação HA → n8n existente; não contém valores de segredos.
+luna_consultas:
+  url: "http://homelab.local:5678/webhook/luna-consultas"
+  method: post
+  timeout: 20
+  headers:
+    X-Jarvis-Webhook-Key: !secret JARVIS_N8N_WEBHOOK_KEY
+    Content-Type: application/json
+  payload: >-
+    {"operacao": {{ operacao | tojson }},
+     "consulta": {{ consulta | default('', true) | tojson }},
+     "genero": {{ genero | default('', true) | tojson }},
+     "fonte": {{ fonte | default('todos', true) | tojson }},
+     "limite": {{ limite | default(none) | tojson }},
+     "tipo": {{ tipo | default('todos', true) | tojson }}}

@@ -1,0 +1,9 @@
+language: pt-BR
+intents:
+  HassLightSet:
+    data:
+      - sentences:
+          - "(coloque|deixe) [a] {name} {color}"
+          - "(coloque|deixe) [a] cor [da] {name} em {color}"
+          - "defina [o] brilho [da] {name} em {brightness} por cento"
+          - "deixe [a] {name} com {brightness} por cento de brilho"
